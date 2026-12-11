@@ -1,0 +1,89 @@
+{
+  "slo": {
+    "ttft_p95_ms": 800.0,
+    "availability": 0.99
+  },
+  "rules": [
+    {
+      "name": "page-fast",
+      "severity": "page",
+      "long_window_min": 60,
+      "short_window_min": 5,
+      "burn_rate": 14.4
+    },
+    {
+      "name": "page-slow",
+      "severity": "page",
+      "long_window_min": 360,
+      "short_window_min": 30,
+      "burn_rate": 6.0
+    },
+    {
+      "name": "ticket-chronic",
+      "severity": "ticket",
+      "long_window_min": 4320,
+      "short_window_min": 360,
+      "burn_rate": 1.0
+    }
+  ],
+  "incidents": {
+    "fast_burn": {
+      "start_min": 7800,
+      "duration_min": 60,
+      "error_ratio": 0.25,
+      "budget_consumed": 0.0466,
+      "expected": "page",
+      "page_delay_min": 34,
+      "ticket_delay_min": null
+    },
+    "slow_burn": {
+      "start_min": 17400,
+      "duration_min": 360,
+      "error_ratio": 0.08,
+      "budget_consumed": 0.024,
+      "expected": "page",
+      "page_delay_min": 273,
+      "ticket_delay_min": null
+    },
+    "blip": {
+      "start_min": 29700,
+      "duration_min": 3,
+      "error_ratio": 0.3,
+      "budget_consumed": 0.0029,
+      "expected": "none",
+      "page_delay_min": null,
+      "ticket_delay_min": null
+    },
+    "chronic": {
+      "start_min": 36000,
+      "duration_min": 4320,
+      "error_ratio": 0.02,
+      "budget_consumed": 0.1913,
+      "expected": "ticket",
+      "page_delay_min": null,
+      "ticket_delay_min": 2200
+    }
+  },
+  "noise": {
+    "page-fast": 0,
+    "page-slow": 0,
+    "ticket-chronic": 0
+  },
+  "summary": {
+    "fast_burn_paged": true,
+    "slow_burn_paged": true,
+    "chronic_ticketed": true,
+    "chronic_paged": false,
+    "blip_paged": false,
+    "noise_pages": 0
+  },
+  "meta": {
+    "scenario": "burn",
+    "seed": 25,
+    "policy_sha256": "d375fcaac630076ad9e99a7400709018c247e3dd7ccc28d54da5a87ffa9c074e",
+    "python": "3.11.18",
+    "machine": "x86_64",
+    "finished_at": "2026-12-11T13:45:00+0000",
+    "alerts_sha256": "0c5c5e7658bf158d913e26789ebc9e629879725a36457add8a917c49be156166"
+  }
+}

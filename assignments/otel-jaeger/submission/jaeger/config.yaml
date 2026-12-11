@@ -1,0 +1,43 @@
+# Jaeger v2: nhận trace từ OTel Collector (OTLP gRPC), lưu in-memory,
+# đọc RED metrics từ Prometheus cho tab Monitor (Service Performance Monitoring).
+service:
+  extensions: [jaeger_storage, jaeger_query]
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [jaeger_storage_exporter]
+
+extensions:
+  jaeger_query:
+    storage:
+      traces: memstore
+      metrics: promstore
+    ui:
+      config_file: /etc/jaeger/ui-config.json
+  jaeger_storage:
+    backends:
+      memstore:
+        memory:
+          max_traces: 100000
+    metric_backends:
+      promstore:
+        prometheus:
+          endpoint: http://prometheus:9090
+          metric_namespace: traces_span_metrics
+          latency_unit: ms
+          normalize_calls: true
+          normalize_duration: true
+
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+
+processors:
+  batch:
+
+exporters:
+  jaeger_storage_exporter:
+    trace_storage: memstore

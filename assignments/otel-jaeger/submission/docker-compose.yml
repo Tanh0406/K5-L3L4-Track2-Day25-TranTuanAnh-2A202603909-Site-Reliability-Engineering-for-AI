@@ -1,0 +1,77 @@
+# Observability cho AI agent: agent + tool -> OTel Collector -> (Jaeger v2 traces, Prometheus RED metrics)
+# Chạy: docker compose up -d --build
+x-otel-env: &otel-env
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317
+  OTEL_EXPORTER_OTLP_PROTOCOL: grpc
+  OTEL_TRACES_SAMPLER: parentbased_always_on
+  OTEL_TRACES_SAMPLER_ARG: "1.0"
+  OTEL_PROPAGATORS: tracecontext,baggage
+  OTEL_SEMCONV_STABILITY_OPT_IN: http
+  OTEL_BSP_SCHEDULE_DELAY: "1000"
+  OTEL_RESOURCE_ATTRIBUTES: service.version=1.0.0,deployment.environment.name=lab
+
+services:
+  agent:
+    build:
+      context: .
+      dockerfile: agent/Dockerfile
+    environment:
+      <<: *otel-env
+      OTEL_SERVICE_NAME: ai-agent-service
+      WEATHER_TOOL_URL: http://weather-tool:8001
+      TOOL_TIMEOUT_S: "1.0"
+      TOOL_MAX_ATTEMPTS: "3"
+      TOOL_BACKOFF_BASE_S: "0.2"
+      TOOL_BACKOFF_CAP_S: "2.0"
+      LLM_PROVIDER: mock
+      LLM_MODEL: mock-llm-1
+    ports:
+      - "8000:8000"
+    depends_on:
+      - weather-tool
+      - otel-collector
+    restart: unless-stopped
+
+  weather-tool:
+    build:
+      context: .
+      dockerfile: tool/Dockerfile
+    environment:
+      <<: *otel-env
+      OTEL_SERVICE_NAME: weather-tool-service
+      TOOL_SLOW_RESPONSE_S: "3.0"
+    depends_on:
+      - otel-collector
+    restart: unless-stopped
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.167.0
+    command: ["--config=/etc/otelcol/config.yaml"]
+    volumes:
+      - ./otel-collector/config.yaml:/etc/otelcol/config.yaml:ro
+    depends_on:
+      - jaeger
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --web.enable-lifecycle
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    restart: unless-stopped
+
+  jaeger:
+    image: jaegertracing/jaeger:2.23.0
+    command: ["--config", "/etc/jaeger/config.yaml"]
+    volumes:
+      - ./jaeger/config.yaml:/etc/jaeger/config.yaml:ro
+      - ./jaeger/ui-config.json:/etc/jaeger/ui-config.json:ro
+    ports:
+      - "16686:16686"
+    depends_on:
+      - prometheus
+    restart: unless-stopped

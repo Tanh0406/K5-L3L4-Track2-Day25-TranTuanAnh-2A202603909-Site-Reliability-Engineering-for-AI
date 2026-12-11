@@ -1,0 +1,39 @@
+# OTel Collector: nhận OTLP từ app, sinh RED metrics bằng span metrics connector,
+# chuyển trace sang Jaeger v2 và mở endpoint cho Prometheus scrape.
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+connectors:
+  span_metrics:
+    namespace: traces.span.metrics
+    metrics_flush_interval: 15s
+    histogram:
+      unit: ms
+      explicit:
+        buckets: [5ms, 10ms, 25ms, 50ms, 100ms, 250ms, 500ms, 750ms, 1s, 2s, 3s, 5s, 10s]
+
+exporters:
+  otlp_grpc/jaeger:
+    endpoint: jaeger:4317
+    tls:
+      insecure: true
+    sending_queue:          # batching ở exporter (batch processor đã deprecated)
+      enabled: true
+      batch:
+        flush_timeout: 1s
+  prometheus:
+    endpoint: 0.0.0.0:8889
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      exporters: [span_metrics, otlp_grpc/jaeger]
+    metrics/spanmetrics:
+      receivers: [span_metrics]
+      exporters: [prometheus]

@@ -1,0 +1,73 @@
+{
+  "slo": {
+    "ttft_p95_ms": 800.0,
+    "availability": 0.99
+  },
+  "shop": {
+    "requests": 36,
+    "success_rate": 1.0,
+    "good_rate": 0.1111,
+    "ttft_ms": {
+      "p50": 6720.0,
+      "p95": 9735.0,
+      "p99": 9791.4
+    },
+    "tpot_ms": {
+      "p50": 8.26,
+      "p95": 8.32
+    },
+    "status_codes": {
+      "200": 36
+    },
+    "fallback_share": 0.0,
+    "mean_attempts": 1.0
+  },
+  "noisy": {
+    "requests": 305,
+    "success_rate": 0.9082,
+    "good_rate": 0.0557,
+    "ttft_ms": {
+      "p50": 5909.5,
+      "p95": 9704.2,
+      "p99": 9847.6
+    },
+    "tpot_ms": {
+      "p50": 8.26,
+      "p95": 8.32
+    },
+    "status_codes": {
+      "200": 277,
+      "429": 28
+    },
+    "fallback_share": 0.0,
+    "mean_attempts": 1.0
+  },
+  "all": {
+    "requests": 341,
+    "success_rate": 0.9179,
+    "good_rate": 0.0616,
+    "ttft_ms": {
+      "p50": 5955.0,
+      "p95": 9724.3,
+      "p99": 9810.8
+    },
+    "tpot_ms": {
+      "p50": 8.26,
+      "p95": 8.32
+    },
+    "status_codes": {
+      "200": 313,
+      "429": 28
+    },
+    "fallback_share": 0.0,
+    "mean_attempts": 1.0
+  },
+  "meta": {
+    "scenario": "fairness",
+    "seed": 25,
+    "policy_sha256": "06b283c44fcc37c8b2eea82a995c60927c5621be69f7696cc439d68afd68f74d",
+    "python": "3.11.18",
+    "machine": "x86_64",
+    "finished_at": "2026-12-11T13:34:13+0000"
+  }
+}
